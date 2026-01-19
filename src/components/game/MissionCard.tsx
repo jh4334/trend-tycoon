@@ -6,9 +6,13 @@ interface MissionCardProps {
   mission: Mission;
   isComplete: boolean;
   onNextLevel: () => void;
+  progress?: {
+    summary: string;
+    details: string[];
+  };
 }
 
-export const MissionCard = ({ mission, isComplete, onNextLevel }: MissionCardProps) => {
+export const MissionCard = ({ mission, isComplete, onNextLevel, progress }: MissionCardProps) => {
   return (
     <motion.div 
       initial={{ opacity: 0, y: -20 }}
@@ -31,6 +35,20 @@ export const MissionCard = ({ mission, isComplete, onNextLevel }: MissionCardPro
       <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
         {mission.description}
       </p>
+
+      {progress && (
+        <div className="mb-4 rounded-lg border border-border bg-card/60 p-3">
+          <div className="text-xs font-semibold text-foreground">{progress.summary}</div>
+          <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+            {progress.details.map((line, idx) => (
+              <li key={idx} className="flex gap-2">
+                <span className="text-muted-foreground/70">{idx + 1}.</span>
+                <span className="truncate">{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       
       {isComplete ? (
         <motion.button 
