@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { MousePointer, Heart, AlertCircle, Gamepad2, BookOpen, Tv, ShoppingBag, Play } from 'lucide-react';
+import { MousePointer, Heart, AlertCircle, Gamepad2, BookOpen, Tv, ShoppingBag, Play, Hash } from 'lucide-react';
 import type { Video } from '@/data/videosData';
 
 interface VideoCardProps {
@@ -72,7 +72,7 @@ export const VideoCard = ({ video, rank, isHighlighted }: VideoCardProps) => {
           {video.title}
         </h3>
         
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
+        <div className="flex items-center gap-1.5 mb-2 flex-wrap">
           <span className={`flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${getCategoryStyles(video.category)}`}>
             {getCategoryIcon(video.category)} {video.category}
           </span>
@@ -81,6 +81,18 @@ export const VideoCard = ({ video, rank, isHighlighted }: VideoCardProps) => {
               <AlertCircle size={10} /> 자극적
             </span>
           )}
+        </div>
+        
+        {/* 해시태그 */}
+        <div className="flex items-center gap-1 flex-wrap mb-2">
+          {video.tags.slice(0, 3).map((tag, idx) => (
+            <span 
+              key={idx} 
+              className="text-[9px] text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded flex items-center gap-0.5"
+            >
+              <Hash size={8} />{tag}
+            </span>
+          ))}
         </div>
 
         {/* 스탯 그리드 */}

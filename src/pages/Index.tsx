@@ -15,6 +15,8 @@ const Index = () => {
   const [currentLevel, setCurrentLevel] = useState(1);
   const [isMissionComplete, setIsMissionComplete] = useState(false);
   const [showClearScreen, setShowClearScreen] = useState(false);
+  const [totalScore, setTotalScore] = useState(0);
+  const [levelScores, setLevelScores] = useState<number[]>([]);
 
   // 초기 가중치 설정 (기본값)
   const [weights, setWeights] = useState({
@@ -45,11 +47,34 @@ const Index = () => {
     }
   }, [sortedVideos, currentLevel]);
 
+  // 레벨 클리어 시 점수 계산
+  const calculateLevelScore = () => {
+    // 기본 점수: 1000점
+    // 보너스: 슬라이더 조작 최소화 (기본값에서 멀어질수록 감점)
+    const baseScore = 1000;
+    const clicksDiff = Math.abs(weights.clicks - 5);
+    const watchTimeDiff = Math.abs(weights.watchTime - 5);
+    const likesDiff = Math.abs(weights.likes - 5);
+    const intensityDiff = Math.abs(weights.intensity - 1);
+    
+    const totalDiff = clicksDiff + watchTimeDiff + likesDiff + intensityDiff;
+    const efficiencyBonus = Math.max(0, 500 - totalDiff * 30);
+    
+    // 레벨 보너스
+    const levelBonus = currentLevel * 200;
+    
+    return baseScore + efficiencyBonus + levelBonus;
+  };
+
   const handleNextLevel = () => {
+    const levelScore = calculateLevelScore();
+    setLevelScores(prev => [...prev, levelScore]);
+    setTotalScore(prev => prev + levelScore);
+    
     if (currentLevel < missions.length) {
       setCurrentLevel(prev => prev + 1);
       setIsMissionComplete(false);
-      // 레벨업 시 가중치 약간 랜덤 초기화 (난이도)
+      // 레벨업 시 가중치 초기화
       setWeights({
         clicks: 5,
         watchTime: 5,
@@ -65,18 +90,20 @@ const Index = () => {
     setCurrentLevel(1);
     setIsMissionComplete(false);
     setShowClearScreen(false);
+    setTotalScore(0);
+    setLevelScores([]);
     setWeights({ clicks: 5, watchTime: 5, likes: 5, intensity: 1 });
   };
 
   if (showClearScreen) {
-    return <ClearScreen onReset={handleReset} />;
+    return <ClearScreen onReset={handleReset} totalScore={totalScore} levelScores={levelScores} />;
   }
 
   const currentMission = missions[currentLevel - 1];
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-sans overflow-hidden">
-      <GameHeader level={currentLevel} totalLevels={missions.length} />
+      <GameHeader level={currentLevel} totalLevels={missions.length} score={totalScore} />
 
       <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
         {/* 왼쪽: 미션 & 설정 패널 */}
