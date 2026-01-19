@@ -57,6 +57,20 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        game: {
+          blue: "hsl(var(--game-blue))",
+          green: "hsl(var(--game-green))",
+          pink: "hsl(var(--game-pink))",
+          purple: "hsl(var(--game-purple))",
+          yellow: "hsl(var(--game-yellow))",
+          orange: "hsl(var(--game-orange))",
+        },
+        category: {
+          game: "hsl(var(--cat-game))",
+          learning: "hsl(var(--cat-learning))",
+          news: "hsl(var(--cat-news))",
+          ad: "hsl(var(--cat-ad))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
