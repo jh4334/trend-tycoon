@@ -38,6 +38,18 @@ const Index = () => {
     }).sort((a, b) => b.score - a.score);
   }, [weights]);
 
+  const missionProgress = useMemo(() => {
+    if (currentLevel !== 1) return undefined;
+
+    const top3 = sortedVideos.slice(0, 3);
+    const learningCount = top3.filter(v => v.category === '학습').length;
+
+    return {
+      summary: `현재 Top3 중 학습: ${learningCount}개 (목표: 2개 이상)`,
+      details: top3.map(v => `${v.category} · ${v.title}`),
+    };
+  }, [currentLevel, sortedVideos]);
+
   // 미션 달성 여부 실시간 체크
   useEffect(() => {
     if (currentLevel <= missions.length) {
@@ -113,6 +125,7 @@ const Index = () => {
             mission={currentMission}
             isComplete={isMissionComplete}
             onNextLevel={handleNextLevel}
+            progress={missionProgress}
           />
 
           {/* 슬라이더 컨트롤 */}
