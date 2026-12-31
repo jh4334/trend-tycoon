@@ -1,31 +1,14 @@
-import { Play, Trophy, Star } from 'lucide-react';
+import { Play } from 'lucide-react';
 
-interface GameHeaderProps {
-  level: number;
-  totalLevels: number;
-  score: number;
-}
-
-export const GameHeader = ({ level, totalLevels, score }: GameHeaderProps) => {
-  return (
-    <header className="bg-primary text-primary-foreground p-3 md:p-4 shadow-lg flex justify-between items-center z-10 shrink-0">
-      <div className="flex items-center gap-2">
-        <Play className="fill-current" size={24} />
-        <h1 className="text-lg md:text-xl font-bold hidden sm:block">YouDev 알고리즘 연구소</h1>
-        <h1 className="text-lg md:text-xl font-bold sm:hidden">YouDev</h1>
-      </div>
-      <div className="flex items-center gap-3">
-        {/* 점수 표시 */}
-        <div className="flex items-center gap-2 bg-game-yellow/20 backdrop-blur px-3 py-1.5 rounded-full">
-          <Star size={14} className="text-game-yellow fill-game-yellow" />
-          <span className="font-bold text-sm">{score.toLocaleString()}점</span>
-        </div>
-        {/* 레벨 표시 */}
-        <div className="flex items-center gap-2 bg-primary-foreground/20 backdrop-blur px-4 py-1.5 rounded-full">
-          <Trophy size={16} className="text-game-yellow" />
-          <span className="font-bold text-sm">Level {level} / {totalLevels}</span>
-        </div>
-      </div>
-    </header>
-  );
-};
+export const GameHeader = ({ level, totalLevels }: { level: number; totalLevels: number }) => (
+  <header className="bg-primary text-white">
+    <div className="max-w-7xl mx-auto flex justify-between items-center gap-2 p-4">
+      <h1 className="flex gap-2 items-center font-bold text-base sm:text-xl">
+        <Play className="fill-current shrink-0" size={20} aria-hidden /> YouDev 알고리즘 연구소
+      </h1>
+      <span className="rounded-full bg-black/20 px-3 py-1 text-sm font-bold shrink-0">
+        미션 {level} / {totalLevels}
+      </span>
+    </div>
+  </header>
+);

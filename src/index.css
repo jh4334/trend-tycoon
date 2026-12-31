@@ -17,14 +17,14 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 220 20% 10%;
 
-    --primary: 0 72% 51%;
+    --primary: 0 72% 43%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 14% 92%;
     --secondary-foreground: 220 20% 20%;
 
     --muted: 220 14% 92%;
-    --muted-foreground: 220 10% 46%;
+    --muted-foreground: 220 14% 34%;
 
     --accent: 262 83% 58%;
     --accent-foreground: 0 0% 100%;
@@ -72,7 +72,7 @@ All colors MUST be HSL.
     --popover: 220 20% 14%;
     --popover-foreground: 220 14% 96%;
 
-    --primary: 0 72% 51%;
+    --primary: 0 72% 43%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 20% 20%;
@@ -111,3 +111,6 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+body { word-break: keep-all; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
