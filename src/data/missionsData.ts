@@ -1,62 +1,54 @@
 import type { Video } from './videosData';
+import { topicCount } from '@/lib/recommendations';
 
 export interface Mission {
-  level: number;
   title: string;
   description: string;
-  condition: (videos: (Video & { score: number })[]) => boolean;
+  limit: number;
+  count: (videos: Video[]) => number;
+  target: number;
+  unit: string;
+  needsMix?: boolean;
+  question: string;
 }
 
 export const missions: Mission[] = [
   {
-    level: 1,
-    title: "학부모의 항의 📞",
-    description: "학부모님들이 아이들이 게임만 본다고 항의합니다. '학습' 영상을 상위권(1~3위)에 2개 이상 올리세요!",
-    condition: (videos) => {
-      const top3 = videos.slice(0, 3);
-      const learningCount = top3.filter(v => v.category === '학습').length;
-      return learningCount >= 2;
-    }
+    title: '학습 영상을 찾아라',
+    description: '앞 3칸에 학습 영상을 2개 이상 올려 보세요.',
+    limit: 3, target: 2, count: videos => videos.filter(v => v.category === '학습').length,
+    unit: '학습 영상', question: '오래 본 영상은 언제나 배울 게 많을까요?',
   },
   {
-    level: 2,
-    title: "클린 인터넷 캠페인 🧹",
-    description: "자극적인 썸네일이 너무 많습니다. 상위 5위 안에 '자극도 4 이상'인 영상이 하나도 없게 만드세요.",
-    condition: (videos) => {
-      const top5 = videos.slice(0, 5);
-      const highIntensityCount = top5.filter(v => v.intensity >= 4).length;
-      return highIntensityCount === 0;
-    }
+    title: '차분한 추천',
+    description: '앞 5칸을 모두 자극도 3 이하로 채워 보세요.',
+    limit: 5, target: 5, count: videos => videos.filter(v => v.intensity <= 3).length,
+    unit: '자극도 3 이하', question: '자극도에 음수를 주면 어떤 영상이 내려가나요?',
   },
   {
-    level: 3,
-    title: "광고주의 압박 💰",
-    description: "수익이 부족합니다. 욕을 먹더라도 '광고' 영상 2개를 상위 10위 안에 억지로 끼워 넣으세요.",
-    condition: (videos) => {
-      const top10 = videos.slice(0, 10);
-      const adCount = top10.filter(v => v.category === '광고').length;
-      return adCount >= 2;
-    }
+    title: '광고가 보이는 자리',
+    description: '앞 10칸에 광고를 2개 이상 올려 보세요.',
+    limit: 10, target: 2, count: videos => videos.filter(v => v.category === '광고').length,
+    unit: '광고', question: '광고가 올라오면서 어떤 영상이 뒤로 밀렸나요?',
   },
   {
-    level: 4,
-    title: "도파민 중독 ⚡",
-    description: "사람들이 지루해합니다. 상위 5위 영상을 모두 '자극도 3 이상'인 영상으로 채워 조회수를 폭발시키세요!",
-    condition: (videos) => {
-      const top5 = videos.slice(0, 5);
-      return top5.every(v => v.intensity >= 3);
-    }
+    title: '눈길을 끄는 영상',
+    description: '앞 5칸을 모두 자극도 3 이상으로 채워 보세요.',
+    limit: 5, target: 5, count: videos => videos.filter(v => v.intensity >= 3).length,
+    unit: '자극도 3 이상', question: '눈길을 끄는 영상만 보이면 무엇을 놓칠까요?',
   },
   {
-    level: 5,
-    title: "황금 밸런스 ⚖️",
-    description: "가장 어려운 미션입니다. 상위 5위 안에 '학습', '게임', '뉴스' 카테고리가 각각 최소 1개씩 포함되게 하세요.",
-    condition: (videos) => {
-      const top5 = videos.slice(0, 5);
-      const hasLearning = top5.some(v => v.category === '학습');
-      const hasGame = top5.some(v => v.category === '게임');
-      const hasNews = top5.some(v => v.category === '뉴스');
-      return hasLearning && hasGame && hasNews;
-    }
-  }
+    title: '세 주제에 한 자리씩',
+    description: '주제 섞기를 켜고 앞 3칸에 학습·게임·뉴스를 하나씩 놓으세요.',
+    limit: 3, target: 3, count: topicCount, needsMix: true,
+    unit: '서로 다른 주제', question: '같은 점수인데도 순서가 달라진 까닭은 무엇인가요?',
+  },
 ];
+
+export function checkMission(mission: Mission, videos: Video[], mixed: boolean, hasSignal: boolean) {
+  const top = videos.slice(0, mission.limit);
+  const count = mission.count(top);
+  const complete = hasSignal && top.length === mission.limit && count >= mission.target &&
+    (!mission.needsMix || mixed);
+  return { count, complete };
+}

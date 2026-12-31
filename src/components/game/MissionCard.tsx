@@ -1,75 +1,37 @@
-import { motion } from 'framer-motion';
-import { CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle } from 'lucide-react';
 import type { Mission } from '@/data/missionsData';
+
+function focusMission(node: HTMLHeadingElement | null) {
+  node?.focus({ preventScroll: true });
+}
 
 interface MissionCardProps {
   mission: Mission;
-  isComplete: boolean;
+  complete: boolean;
+  count: number;
+  hasSignal: boolean;
+  last: boolean;
   onNextLevel: () => void;
-  progress?: {
-    summary: string;
-    details: string[];
-  };
 }
 
-export const MissionCard = ({ mission, isComplete, onNextLevel, progress }: MissionCardProps) => {
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`p-5 border-b-4 transition-colors duration-300 ${
-        isComplete 
-          ? 'bg-game-green/10 border-game-green' 
-          : 'bg-game-yellow/10 border-game-yellow'
-      }`}
+export const MissionCard = ({ mission, complete, count, hasSignal, last, onNextLevel }: MissionCardProps) => (
+  <section className="rounded-2xl border bg-card p-4 shadow-sm">
+    <h2 ref={focusMission} id="mission-heading" tabIndex={-1} className="text-lg font-bold">{mission.title}</h2>
+    <p className="mt-1 text-sm">{mission.description}</p>
+    <div className="my-3 text-sm font-bold" role="status" aria-atomic="true">
+      {hasSignal ? (
+        <p className={complete ? 'text-emerald-800' : 'text-red-800'}>
+          {mission.unit} {count}개 · 목표 {mission.target}개 {complete && '✓ 달성'}
+        </p>
+      ) : '모두 0이면 점수가 같아요. 기준을 하나 이상 바꿔 보세요.'}
+    </div>
+    {complete && <p className="mb-3 text-sm flex gap-2"><CheckCircle aria-hidden size={18} className="shrink-0 text-emerald-700" />{mission.question}</p>}
+    <button
+      disabled={!complete}
+      onClick={onNextLevel}
+      className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-muted disabled:text-muted-foreground rounded-lg font-bold p-3 flex items-center justify-center gap-2 text-sm"
     >
-      <div className="flex justify-between items-start mb-2">
-        <h3 className="font-bold text-lg flex items-center gap-2">
-          {isComplete 
-            ? <CheckCircle className="text-game-green" /> 
-            : <AlertCircle className="text-game-yellow" />
-          }
-          {mission.title}
-        </h3>
-      </div>
-      <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-        {mission.description}
-      </p>
-
-      {progress && (
-        <div className="mb-4 rounded-lg border border-border bg-card/60 p-3">
-          <div className="text-xs font-semibold text-foreground">{progress.summary}</div>
-          <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-            {progress.details.map((line, idx) => (
-              <li key={idx} className="flex gap-2">
-                <span className="text-muted-foreground/70">{idx + 1}.</span>
-                <span className="truncate">{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      
-      {isComplete ? (
-        <motion.button 
-          onClick={onNextLevel}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full bg-game-green text-white font-bold py-2.5 px-4 rounded-lg shadow-lg transition-all flex items-center justify-center gap-2"
-        >
-          <motion.span
-            animate={{ x: [0, 4, 0] }}
-            transition={{ repeat: Infinity, duration: 1 }}
-            className="flex items-center gap-2"
-          >
-            다음 레벨로 이동 <ArrowRight size={18} />
-          </motion.span>
-        </motion.button>
-      ) : (
-        <div className="w-full bg-secondary text-muted-foreground font-bold py-2.5 px-4 rounded-lg text-center text-sm">
-          미션 조건 달성 시 버튼 활성화
-        </div>
-      )}
-    </motion.div>
-  );
-};
+      {last ? '실험 기록 보기' : '다음 미션'} <ArrowRight size={18} aria-hidden />
+    </button>
+  </section>
+);
